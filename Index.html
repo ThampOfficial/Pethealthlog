@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>สมุดสุขภาพสัตว์เลี้ยง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3ee; --card:#fff; --ink:#2b2622; --muted:#8a8078; --line:#ece5dc;
+  --acc:#d9682b; --acc-soft:#fdeee4; --ok:#2f8a5b; --ok-soft:#e5f4ec;
+  --warn:#b7791f; --warn-soft:#fdf3dc; --bad:#c2412d; --bad-soft:#fbe6e2;
+  --r:16px; --shadow:0 1px 2px rgba(60,40,20,.06),0 4px 14px rgba(60,40,20,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+.top{position:sticky;top:0;z-index:5;background:rgba(247,243,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;margin:0;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{border:0;background:none;font-size:22px;padding:0 6px 0 0;cursor:pointer;line-height:1}
+.sync{font-size:12px;color:var(--muted)}
+main{max-width:760px;margin:0 auto;padding:14px 14px 96px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;max-width:200px;border:0;background:none;padding:9px 0 10px;font-size:12px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button b{font-size:20px;line-height:1.1;font-weight:400}
+.nav button.on{color:var(--acc);font-weight:600}
+h2{font-size:16px;margin:20px 2px 10px;display:flex;align-items:center;gap:8px}
+h2 .sp{flex:1}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty .big{font-size:44px}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.ghost{background:var(--acc-soft);color:var(--acc)}
+.btn.line{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.badge.red{background:var(--bad-soft);color:var(--bad)} .badge.amber{background:var(--warn-soft);color:var(--warn)}
+.badge.green{background:var(--ok-soft);color:var(--ok)} .badge.gray{background:#f0ebe5;color:var(--muted)}
+/* due list */
+.due{display:flex;flex-direction:column;gap:8px}
+.due-item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);cursor:pointer}
+.due-item .ic{font-size:22px;width:30px;text-align:center}
+.due-item .tx{flex:1;min-width:0}
+.due-item .tx b{display:block;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* pets grid */
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pet{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;position:relative}
+.pet .ph{aspect-ratio:1/1;background:var(--acc-soft);display:flex;align-items:center;justify-content:center;font-size:56px;overflow:hidden}
+.pet .ph img{width:100%;height:100%;object-fit:cover}
+.pet .nm{padding:9px 11px 11px}
+.pet .nm b{display:block;font-size:15px}
+.pet .dot{position:absolute;top:8px;right:8px}
+.pet.add{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:190px;color:var(--acc);border:2px dashed #ecc9b2;background:transparent;box-shadow:none;font-weight:600}
+.pet.add span{font-size:34px}
+/* pet header */
+.ph-head{display:flex;gap:14px;align-items:center}
+.avatar{width:84px;height:84px;border-radius:22px;background:var(--acc-soft);display:flex;align-items:center;justify-content:center;font-size:44px;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.ph-head .nm{font-size:20px;font-weight:700;line-height:1.25}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.alert{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
+.banner{background:#efe9e2;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px -14px 4px;padding:0 14px 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:#fff;border-radius:999px;padding:7px 14px;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow);font-size:14px}
+.tabs button.on{background:var(--ink);color:#fff}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:14px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;word-break:break-word}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:#fff;border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);cursor:pointer}
+.row .l1{display:flex;gap:8px;align-items:flex-start}
+.row .l1 b{flex:1}
+.row .l2{font-size:13px;color:var(--muted);margin-top:2px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumb{width:54px;height:54px;border-radius:10px;overflow:hidden;background:#f0ebe5;display:flex;align-items:center;justify-content:center;font-size:12px;text-decoration:none;color:var(--ink);position:relative;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb.pdf{flex-direction:column;font-size:10px;text-align:center;padding:2px;line-height:1.1}
+.thumb.pdf b{font-size:20px}
+.thumb .x{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;cursor:pointer;line-height:20px;padding:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.gallery button{border:0;padding:0;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#eee;cursor:pointer}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block}
+.chart{width:100%;height:auto;display:block}
+.stat{display:flex;gap:10px;margin-bottom:10px}
+.stat>div{flex:1;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:20px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t th{color:var(--muted);font-weight:500;font-size:12px}
+table.t tr.tot td{font-weight:700;border-bottom:0}
+.bars{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:6px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--muted)}
+.bars i{display:block;width:100%;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(30,20,10,.38);display:flex;align-items:flex-end;justify-content:center}
+.sheet.hidden{display:none}
+.sheet-card{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:620px){.sheet{align-items:center}.sheet-card{border-radius:20px}}
+.sheet-card h3{margin:2px 0 14px;font-size:18px;display:flex;align-items:center}
+.sheet-card h3 span{flex:1}
+.x-btn{border:0;background:#ebe4dc;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+.fld{display:block;margin-bottom:12px}
+.fld>span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;outline:none;-webkit-appearance:none;appearance:none;min-height:44px}
+.fld select{background-image:linear-gradient(45deg,transparent 50%,#8a8078 50%),linear-gradient(135deg,#8a8078 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat}
+.fld textarea{min-height:70px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--acc)}
+.fld .err{border-color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sec{font-weight:600;margin:16px 0 8px;font-size:14px;color:var(--acc)}
+.foot{display:flex;gap:8px;margin-top:16px;position:sticky;bottom:-16px;background:var(--bg);padding:10px 0}
+.foot .btn{flex:1;padding:12px}
+.uploading{font-size:13px;color:var(--warn);margin-top:6px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:40;font-size:14px;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast.err{background:var(--bad)}
+.lb img{width:100%;border-radius:14px;display:block;background:#eee;min-height:120px}
+.loading{text-align:center;padding:60px 0;color:var(--muted)}
+.spin{display:inline-block;width:22px;height:22px;border:3px solid #e8d8cb;border-top-color:var(--acc);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in" id="top"></div></header>
+<main id="app"><div class="loading"><div class="spin"></div><p>กำลังโหลด...</p></div></main>
+<nav class="nav" id="nav">
+  <button data-nav="home"><b>🏠</b>หน้าแรก</button>
+  <button data-nav="costs"><b>💰</b>ค่าใช้จ่าย</button>
+  <button data-nav="archive"><b>🗂️</b>คลัง</button>
+</nav>
+<div class="sheet hidden" id="sheet"><div class="sheet-card" id="sheetCard"></div></div>
+
+<script>
+/* ================= ค่าคงที่ ================= */
+var PRESET = {
+  vaccine: {
+    dog: ['DHPP (ไข้หัด ตับอักเสบ พาร์โว พาราอินฟลูเอนซา)', 'พิษสุนัขบ้า (Rabies)', 'เลปโตสไปโรซิส (Leptospirosis)', 'ไอกรนสุนัข (Bordetella)', 'ไข้หวัดใหญ่สุนัข (Canine Influenza)', 'Lyme', 'โคโรนาสุนัข (Coronavirus)'],
+    cat: ['FVRCP (หวัดแมว + ไข้หัดแมว)', 'พิษสุนัขบ้า (Rabies)', 'ลิวคีเมียแมว (FeLV)', 'FIP', 'คลาไมเดีย (Chlamydia)'],
+    other: ['พิษสุนัขบ้า (Rabies)', 'RHDV (กระต่าย)', 'Myxomatosis (กระต่าย)']
+  },
+  med: {
+    deworm: ['Drontal', 'Drontal Plus', 'Milbemax', 'Panacur (Fenbendazole)', 'Profender', 'Interceptor', 'Pyrantel'],
+    flea: ['Revolution', 'Revolution Plus', 'NexGard', 'NexGard Spectra', 'Bravecto', 'Simparica', 'Simparica Trio', 'Credelio', 'Frontline Plus', 'Advocate', 'Advantage', 'Seresto (ปลอกคอ)'],
+    other: []
+  }
+};
+var MED_CATS = { deworm: 'ถ่ายพยาธิ', flea: 'เห็บหมัด', other: 'ยาอื่นๆ' };
+var SPECIES = { cat: ['แมว', '🐱'], dog: ['สุนัข', '🐶'], other: ['อื่นๆ', '🐾'] };
+var TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var TAB_TABLE = { vacc: 'Vaccines', med: 'Meds', visit: 'Visits', weight: 'Weights' };
+
+var D = null;                      // ข้อมูลทั้งหมดจาก Sheet
+var V = { name: 'home' };          // หน้าปัจจุบัน
+var UI = { medCat: 'all', costYear: null };
+var FS = null;                     // สถานะฟอร์มที่เปิดอยู่
+
+/* ================= helpers ================= */
+function $(s, el) { return (el || document).querySelector(s); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function uid() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function pd(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function th(s) { if (!s) return ''; var p = String(s).split('-'); return (+p[2]) + ' ' + TH_M[+p[1] - 1] + ' ' + p[0]; }
+function today() { return (D && D.today) || ymd(new Date()); }
+function daysUntil(s) { return Math.round((pd(s) - pd(today())) / 864e5); }
+function addMonths(s, n) { var d = pd(s), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, last)); return ymd(d); }
+function addDays(s, n) { var d = pd(s); d.setDate(d.getDate() + n); return ymd(d); }
+function money(n) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function kg(n) { return (Math.round(Number(n) * 100) / 100) + ' กก.'; }
+function pet(id) { return D.Pets.filter(function (p) { return p.id === id; })[0]; }
+function petsActive() { return D.Pets.filter(function (p) { return p.status !== 'archived'; }); }
+function spLabel(p) { return p.species === 'other' ? (p.speciesOther || 'อื่นๆ') : SPECIES[p.species][0]; }
+function spIcon(p) { return (SPECIES[p.species] || SPECIES.other)[1]; }
+function age(p) {
+  if (!p.birthDate) return '';
+  var b = pd(p.birthDate), t = pd(today());
+  var m = (t.getFullYear() - b.getFullYear()) * 12 + t.getMonth() - b.getMonth() - (t.getDate() < b.getDate() ? 1 : 0);
+  if (m < 0) return '';
+  if (m < 12) return m + ' เดือน';
+  return Math.floor(m / 12) + ' ปี' + (m % 12 ? ' ' + (m % 12) + ' เดือน' : '');
+}
+function imgUrl(id, w) {
+  if (window.__mockFileUrl) return window.__mockFileUrl(id);
+  return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 600);
+}
+function fileUrl(f) { return f.url || ('https://drive.google.com/file/d/' + f.id + '/view'); }
+function byDateDesc(a, b) { return a.date === b.date ? (a.createdAt < b.createdAt ? 1 : -1) : (a.date < b.date ? 1 : -1); }
+function groupKey(table, r) { return table === 'Visits' ? r.petId + '|visit' : r.petId + '|' + String(r.name || '').trim().toLowerCase(); }
+
+/** รายการล่าสุดของแต่ละกลุ่ม (ตัวเดียวกัน + ชื่อเดียวกัน) — ตรงกับฝั่ง server */
+function latestIds(table) {
+  var seen = {}, out = {};
+  D[table].slice().sort(byDateDesc).forEach(function (r) {
+    var k = groupKey(table, r);
+    if (!seen[k]) { seen[k] = 1; out[r.id] = 1; }
+  });
+  return out;
+}
+function dueItems(petId) {
+  var out = [];
+  ['Vaccines', 'Meds', 'Visits'].forEach(function (t) {
+    var latest = latestIds(t);
+    D[t].forEach(function (r) {
+      if (!latest[r.id] || !r.dueDate) return;
+      var p = pet(r.petId);
+      if (!p || p.status === 'archived') return;
+      if (petId && r.petId !== petId) return;
+      var d = daysUntil(r.dueDate);
+      if (d <= 30) out.push({ t: t, r: r, p: p, d: d });
+    });
+  });
+  return out.sort(function (a, b) { return a.d - b.d; });
+}
+function dueBadge(s) {
+  var d = daysUntil(s);
+  if (d < 0) return '<span class="badge red">เลยกำหนด ' + (-d) + ' วัน</span>';
+  if (d === 0) return '<span class="badge red">วันนี้</span>';
+  if (d <= 30) return '<span class="badge amber">อีก ' + d + ' วัน</span>';
+  return '<span class="badge green">ถัดไป ' + th(s) + '</span>';
+}
+function itemTitle(t, r) {
+  if (t === 'Visits') return 'นัดหมอ' + (r.clinic ? ' · ' + r.clinic : '');
+  return r.name;
+}
+function itemIcon(t) { return t === 'Vaccines' ? '💉' : t === 'Meds' ? '💊' : '🩺'; }
+
+/* ================= server ================= */
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (res, rej) {
+    if (!window.google || !google.script) return rej(new Error('ต้องเปิดผ่าน Google Apps Script'));
+    var r = google.script.run.withSuccessHandler(res).withFailureHandler(function (e) { rej(e instanceof Error ? e : new Error(String(e && e.message || e))); });
+    r[fn].apply(r, args);
+  });
+}
+function setSync(t) { var s = $('#syncTxt'); if (s) s.textContent = t || ''; }
+function toast(msg, err) {
+  var old = $('.toast'); if (old) old.remove();
+  var el = document.createElement('div');
+  el.className = 'toast' + (err ? ' err' : '');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(function () { el.remove(); }, err ? 4500 : 2200);
+}
+function load() {
+  return call('api_getAll').then(function (d) { D = d; render(); }).catch(function (e) {
+    $('#app').innerHTML = '<div class="empty"><div class="big">😿</div><p>โหลดข้อมูลไม่สำเร็จ</p><p class="small">' + esc(e.message) + '</p><button class="btn" onclick="load()">ลองใหม่</button></div>';
+  });
+}
+
+/* ================= router ================= */
+function go(v) { V = v; window.scrollTo(0, 0); render(); }
+function render() {
+  if (!D) return;
+  if (V.name === 'pet' && !pet(V.id)) V = { name: 'home' };
+  var top = '', html = '';
+  if (V.name === 'home') { top = '<h1>🐾 สมุดสุขภาพสัตว์เลี้ยง</h1>'; html = homeView(); }
+  else if (V.name === 'pet') { top = '<button class="back" data-nav="' + (pet(V.id).status === 'archived' ? 'archive' : 'home') + '">‹</button><h1>' + esc(pet(V.id).name) + '</h1>'; html = petView(); }
+  else if (V.name === 'costs') { top = '<h1>💰 ค่าใช้จ่าย</h1>'; html = costView(); }
+  else if (V.name === 'archive') { top = '<h1>🗂️ คลัง</h1>'; html = archiveView(); }
+  $('#top').innerHTML = top + '<span class="sync" id="syncTxt"></span>';
+  $('#app').innerHTML = html;
+  var navName = V.name === 'pet' ? (pet(V.id).status === 'archived' ? 'archive' : 'home') : V.name;
+  Array.prototype.forEach.call(document.querySelectorAll('#nav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-nav') === navName); });
+}
+
+/* ================= views ================= */
+function petPic(p, cls) {
+  return p.photoId ? '<img src="' + esc(imgUrl(p.photoId, 400)) + '" alt="" loading="lazy">' : spIcon(p);
+}
+function homeView() {
+  var pets = petsActive();
+  if (!pets.length) {
+    return '<div class="empty"><div class="big">🐾</div><h2 style="justify-content:center">ยังไม่มีสัตว์เลี้ยง</h2><p>เพิ่มตัวแรกเพื่อเริ่มบันทึกวัคซีน ไมโครชิป และการไปหาหมอ</p><button class="btn" data-act="add" data-table="Pets">+ เพิ่มสัตว์เลี้ยง</button></div>';
+  }
+  var due = dueItems();
+  var h = '<h2>⏰ ต้องทำเร็วๆ นี้ <span class="sp"></span><span class="muted small">ภายใน 30 วัน</span></h2>';
+  if (!due.length) h += '<div class="card muted">ไม่มีรายการใกล้ครบกำหนด 🎉</div>';
+  else {
+    h += '<div class="due">' + due.map(function (x) {
+      return '<div class="due-item" data-act="pet" data-id="' + x.p.id + '" data-tab="' + (x.t === 'Vaccines' ? 'vacc' : x.t === 'Meds' ? 'med' : 'visit') + '">' +
+        '<div class="ic">' + itemIcon(x.t) + '</div><div class="tx"><b>' + esc(x.p.name) + ' · ' + esc(itemTitle(x.t, x.r)) + '</b>' +
+        '<span class="small muted">ครบกำหนด ' + th(x.r.dueDate) + '</span> ' + dueBadge(x.r.dueDate) + '</div>' +
+        '<button class="btn sm ghost" data-act="redo" data-table="' + x.t + '" data-id="' + x.r.id + '">✓ ทำแล้ว</button></div>';
+    }).join('') + '</div>';
+  }
+  h += '<h2>🐾 สัตว์เลี้ยงของฉัน <span class="sp"></span><span class="muted small">' + pets.length + ' ตัว</span></h2><div class="pets">';
+  h += pets.map(function (p) {
+    var n = dueItems(p.id).filter(function (x) { return x.d < 0; }).length;
+    var w = D.Weights.filter(function (x) { return x.petId === p.id; }).sort(byDateDesc)[0];
+    return '<div class="pet" data-act="pet" data-id="' + p.id + '"><div class="ph">' + petPic(p) + '</div>' +
+      (n ? '<span class="badge red dot">เลยกำหนด ' + n + '</span>' : '') +
+      '<div class="nm"><b>' + esc(p.name) + '</b><span class="small muted">' + esc(spLabel(p)) + (age(p) ? ' · ' + age(p) : '') + (w ? ' · ' + kg(w.kg) : '') + '</span></div></div>';
+  }).join('');
+  h += '<div class="pet add" data-act="add" data-table="Pets"><span>+</span>เพิ่มสัตว์</div></div>';
+  return h;
+}
+
+function petView() {
+  var p = pet(V.id), tab = V.tab || 'info';
+  var h = '';
+  if (p.status === 'archived') {
+    h += '<div class="banner">🗂️ <div style="flex:1">อยู่ในคลัง' + (p.archivedReason ? ' — ' + esc(p.archivedReason) : '') + (p.archivedDate ? '<br><span class="small muted">ตั้งแต่ ' + th(p.archivedDate) + ' · ไม่มีการแจ้งเตือน</span>' : '') + '</div><button class="btn sm" data-act="restore">กู้คืน</button></div>';
+  }
+  h += '<div class="card"><div class="ph-head"><div class="avatar">' + petPic(p) + '</div><div><div class="nm">' + esc(p.name) + '</div>' +
+    '<div class="muted small">' + esc(spLabel(p)) + (p.breed ? ' · ' + esc(p.breed) : '') + (p.sex ? ' · ' + (p.sex === 'M' ? '♂ ผู้' : '♀ เมีย') : '') + (age(p) ? ' · ' + age(p) : '') + '</div>' +
+    (p.microchipNo ? '<div class="small">🔖 ชิป ' + esc(p.microchipNo) + '</div>' : '<div class="small muted">🔖 ยังไม่ได้ใส่เลขไมโครชิป</div>') + '</div></div>' +
+    (p.allergies ? '<div class="alert">⚠️ แพ้ยา: ' + esc(p.allergies) + '</div>' : '') +
+    '<div class="acts"><button class="btn sm line" data-act="edit" data-table="Pets" data-id="' + p.id + '">✏️ แก้ไข</button>' +
+    '<button class="btn sm line" data-act="pdf">📄 PDF สมุดวัคซีน</button>' +
+    (p.status !== 'archived' ? '<button class="btn sm line" data-act="archive">🗂️ ย้ายไปคลัง</button>' : '') + '</div></div>';
+  var tabs = [['info', 'ข้อมูล'], ['vacc', '💉 วัคซีน'], ['med', '💊 ยา'], ['visit', '🩺 หาหมอ'], ['weight', '⚖️ น้ำหนัก'], ['photo', '🖼️ รูป']];
+  h += '<div class="tabs">' + tabs.map(function (t) { return '<button data-act="tab" data-tab="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  h += ({ info: infoTab, vacc: vaccTab, med: medTab, visit: visitTab, weight: weightTab, photo: photoTab })[tab](p);
+  return h;
+}
+
+function infoTab(p) {
+  function row(k, v) { return '<dt>' + k + '</dt><dd>' + (v ? esc(v) : '<span class="muted">-</span>') + '</dd>'; }
+  var neut = p.neutered === 'yes' ? 'ทำแล้ว' + (p.neuteredDate ? ' (' + th(p.neuteredDate) + ')' : '') : p.neutered === 'no' ? 'ยังไม่ทำ' : '';
+  var due = dueItems(p.id);
+  return (due.length ? '<h2>⏰ ใกล้ครบกำหนด</h2><div class="due">' + due.map(function (x) {
+    return '<div class="due-item" data-act="tab" data-tab="' + (x.t === 'Vaccines' ? 'vacc' : x.t === 'Meds' ? 'med' : 'visit') + '"><div class="ic">' + itemIcon(x.t) + '</div><div class="tx"><b>' + esc(itemTitle(x.t, x.r)) + '</b><span class="small muted">' + th(x.r.dueDate) + '</span></div>' + dueBadge(x.r.dueDate) + '</div>';
+  }).join('') + '</div>' : '') +
+    '<h2>🔖 ไมโครชิป</h2><div class="card"><dl class="kv">' + row('เลขชิป', p.microchipNo) + row('วันที่ฝัง', th(p.microchipDate)) + row('ตำแหน่ง', p.microchipSite) + '</dl></div>' +
+    '<h2>🩺 สุขภาพ</h2><div class="card"><dl class="kv">' + row('ทำหมัน', neut) + row('แพ้ยา', p.allergies) + row('โรคประจำตัว', p.conditions) + '</dl></div>' +
+    '<h2>📋 ข้อมูลทั่วไป</h2><div class="card"><dl class="kv">' + row('ชนิด', spLabel(p)) + row('สายพันธุ์', p.breed) + row('เพศ', p.sex === 'M' ? 'ผู้' : p.sex === 'F' ? 'เมีย' : '') + row('วันเกิด', p.birthDate ? th(p.birthDate) + ' (' + age(p) + ')' : '') + row('สี/ลักษณะ', p.color) + row('บันทึกอื่นๆ', p.notes) + '</dl></div>';
+}
+
+function thumbs(files, removable) {
+  if (!files || !files.length) return '';
+  return '<div class="thumbs">' + files.map(function (f) {
+    var isImg = /^image\//.test(f.mime);
+    var inner = isImg ? '<img src="' + esc(imgUrl(f.id, 200)) + '" alt="" loading="lazy">' : '<b>📄</b>' + esc((f.name || 'PDF').slice(0, 14));
+    var x = removable ? '<button type="button" class="x" data-act="rmfile" data-id="' + esc(f.id) + '">✕</button>' : '';
+    return '<a class="thumb' + (isImg ? '' : ' pdf') + '" href="' + esc(fileUrl(f)) + '" target="_blank" rel="noopener" data-stop="1">' + inner + x + '</a>';
+  }).join('') + '</div>';
+}
+
+function recordList(table, rows, render1) {
+  if (!rows.length) return '<div class="empty"><div class="big">' + itemIcon(table) + '</div>ยังไม่มีข้อมูล</div>';
+  return '<div class="list">' + rows.map(function (r) { return '<div class="row" data-act="edit" data-table="' + table + '" data-id="' + r.id + '">' + render1(r) + '</div>'; }).join('') + '</div>';
+}
+function dueLine(table, r, latest) {
+  if (!r.dueDate) return '';
+  if (!latest[r.id]) return '<span class="badge gray">มีครั้งใหม่แล้ว</span>';
+  return dueBadge(r.dueDate);
+}
+function vaccTab(p) {
+  var rows = D.Vaccines.filter(function (r) { return r.petId === p.id; }).sort(byDateDesc);
+  var latest = latestIds('Vaccines');
+  return '<h2>💉 วัคซีน <span class="sp"></span><button class="btn sm" data-act="add" data-table="Vaccines">+ บันทึกวัคซีน</button></h2>' +
+    recordList('Vaccines', rows, function (r) {
+      return '<div class="l1"><b>' + esc(r.name) + '</b>' + dueLine('Vaccines', r, latest) + '</div>' +
+        '<div class="l2">ฉีด ' + th(r.date) + (r.dueDate ? ' · ครั้งถัดไป ' + th(r.dueDate) : '') + (r.clinic ? ' · ' + esc(r.clinic) : '') + (r.cost !== '' && r.cost != null ? ' · ' + money(r.cost) : '') + '</div>' + thumbs(r.files);
+    });
+}
+function medTab(p) {
+  var rows = D.Meds.filter(function (r) { return r.petId === p.id && (UI.medCat === 'all' || r.category === UI.medCat); }).sort(byDateDesc);
+  var latest = latestIds('Meds');
+  var chips = [['all', 'ทั้งหมด']].concat(Object.keys(MED_CATS).map(function (k) { return [k, MED_CATS[k]]; }));
+  return '<h2>💊 ยา <span class="sp"></span><button class="btn sm" data-act="add" data-table="Meds">+ บันทึกยา</button></h2>' +
+    '<div class="chips">' + chips.map(function (c) { return '<button class="chip' + (UI.medCat === c[0] ? ' on' : '') + '" data-act="medcat" data-cat="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+    recordList('Meds', rows, function (r) {
+      return '<div class="l1"><b>' + esc(r.name) + '</b>' + dueLine('Meds', r, latest) + '</div>' +
+        '<div class="l2">' + (MED_CATS[r.category] || '') + ' · ' + th(r.date) + (r.dose ? ' · ' + esc(r.dose) : '') + (r.dueDate ? ' · ครั้งถัดไป ' + th(r.dueDate) : '') + (r.cost !== '' && r.cost != null ? ' · ' + money(r.cost) : '') + '</div>' + thumbs(r.files);
+    });
+}
+function visitTab(p) {
+  var rows = D.Visits.filter(function (r) { return r.petId === p.id; }).sort(byDateDesc);
+  var latest = latestIds('Visits');
+  return '<h2>🩺 ไปหาหมอ <span class="sp"></span><button class="btn sm" data-act="add" data-table="Visits">+ บันทึก</button></h2>' +
+    recordList('Visits', rows, function (r) {
+      return '<div class="l1"><b>' + th(r.date) + (r.clinic ? ' · ' + esc(r.clinic) : '') + '</b>' + (r.cost !== '' && r.cost != null ? '<span class="badge gray">' + money(r.cost) + '</span>' : '') + '</div>' +
+        (r.reason ? '<div>' + esc(r.reason) + '</div>' : '') +
+        (r.diagnosis ? '<div class="l2">ผล: ' + esc(r.diagnosis) + '</div>' : '') +
+        (r.treatment ? '<div class="l2">รักษา: ' + esc(r.treatment) + '</div>' : '') +
+        (r.dueDate ? '<div class="l2">นัดครั้งถัดไป ' + th(r.dueDate) + ' ' + dueLine('Visits', r, latest) + '</div>' : '') + thumbs(r.files);
+    });
+}
+function weightTab(p) {
+  var rows = D.Weights.filter(function (r) { return r.petId === p.id; }).sort(byDateDesc);
+  var h = '<h2>⚖️ น้ำหนัก <span class="sp"></span><button class="btn sm" data-act="add" data-table="Weights">+ ชั่งน้ำหนัก</button></h2>';
+  if (rows.length) {
+    var first = rows[rows.length - 1], last = rows[0], diff = last.kg - first.kg;
+    h += '<div class="stat"><div><span class="small muted">ล่าสุด</span><b>' + kg(last.kg) + '</b><span class="small muted">' + th(last.date) + '</span></div>' +
+      '<div><span class="small muted">เปลี่ยนแปลง</span><b>' + (diff > 0 ? '+' : '') + (Math.round(diff * 100) / 100) + ' กก.</b><span class="small muted">ตั้งแต่ ' + th(first.date) + '</span></div></div>';
+    h += '<div class="card">' + weightChart(rows.slice().reverse()) + '</div><h2>ประวัติ</h2>';
+  }
+  return h + recordList('Weights', rows, function (r) {
+    return '<div class="l1"><b>' + kg(r.kg) + '</b><span class="muted small">' + th(r.date) + '</span></div>' + (r.notes ? '<div class="l2">' + esc(r.notes) + '</div>' : '');
+  });
+}
+function weightChart(ws) {
+  if (ws.length < 2) return '<p class="muted small" style="margin:0">บันทึกอย่างน้อย 2 ครั้งเพื่อดูกราฟ</p>';
+  var W = 340, H = 180, L = 40, R = 12, T = 14, B = 28;
+  var xs = ws.map(function (w) { return pd(w.date).getTime(); }), ys = ws.map(function (w) { return Number(w.kg); });
+  var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs); if (x1 === x0) x1 = x0 + 864e5;
+  var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pad = (y1 - y0) * 0.15 || Math.max(y0 * 0.05, 0.1); y0 -= pad; y1 += pad; if (y0 < 0) y0 = 0;
+  function X(v) { return L + (v - x0) / (x1 - x0) * (W - L - R); }
+  function Y(v) { return T + (1 - (v - y0) / (y1 - y0)) * (H - T - B); }
+  var pts = ws.map(function (w, i) { return [X(xs[i]), Y(ys[i])]; });
+  var path = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+  var area = path + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - B) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - B) + ' Z';
+  var grid = '';
+  for (var i = 0; i <= 3; i++) {
+    var v = y0 + (y1 - y0) * i / 3, y = Y(v);
+    grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#ece5dc"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="#8a8078">' + (Math.round(v * 10) / 10) + '</text>';
+  }
+  var lbl = function (w, anchor, x) { var p = w.date.split('-'); return '<text x="' + x + '" y="' + (H - 8) + '" text-anchor="' + anchor + '" font-size="10" fill="#8a8078">' + (+p[2]) + ' ' + TH_M[+p[1] - 1] + ' ' + p[0].slice(2) + '</text>'; };
+  return '<svg class="chart" id="weightChart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="กราฟน้ำหนัก">' + grid +
+    '<path d="' + area + '" fill="#d9682b" opacity=".08"/><path d="' + path + '" fill="none" stroke="#d9682b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+    pts.map(function (p, i) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="#fff" stroke="#d9682b" stroke-width="2"><title>' + th(ws[i].date) + ': ' + kg(ws[i].kg) + '</title></circle>'; }).join('') +
+    lbl(ws[0], 'start', L) + lbl(ws[ws.length - 1], 'end', W - R) + '</svg>';
+}
+function photoTab(p) {
+  var rows = D.Photos.filter(function (r) { return r.petId === p.id; }).sort(byDateDesc);
+  var h = '<h2>🖼️ รูป <span class="sp"></span><label class="btn sm">+ เพิ่มรูป<input type="file" accept="image/*" multiple hidden id="photoInput"></label></h2>';
+  if (!rows.length) return h + '<div class="empty"><div class="big">📷</div>ยังไม่มีรูป ถ่ายจากมือถือหรือเลือกจากคลังรูปได้เลย</div>';
+  return h + '<div class="gallery">' + rows.map(function (r) { return '<button data-act="photo" data-id="' + r.id + '"><img src="' + esc(imgUrl(r.fileId, 400)) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>';
+}
+
+function archiveView() {
+  var pets = D.Pets.filter(function (p) { return p.status === 'archived'; });
+  if (!pets.length) return '<div class="empty"><div class="big">🗂️</div>ยังไม่มีสัตว์ในคลัง<p class="small">สัตว์ที่เสียชีวิตหรือย้ายไปแล้วจะถูกเก็บไว้ที่นี่ ประวัติยังอยู่ครบ</p></div>';
+  return '<div class="list">' + pets.map(function (p) {
+    return '<div class="row" data-act="pet" data-id="' + p.id + '"><div class="l1" style="align-items:center"><div class="avatar" style="width:48px;height:48px;font-size:26px;border-radius:14px">' + petPic(p) + '</div><b>' + esc(p.name) + '<br><span class="small muted">' + esc(p.archivedReason || '') + (p.archivedDate ? ' · ' + th(p.archivedDate) : '') + '</span></b></div></div>';
+  }).join('') + '</div>';
+}
+
+function costRows() {
+  var out = [];
+  [['Visits', 'หาหมอ'], ['Vaccines', 'วัคซีน'], ['Meds', 'ยา']].forEach(function (x) {
+    D[x[0]].forEach(function (r) { if (r.cost !== '' && r.cost != null && Number(r.cost) > 0) out.push({ kind: x[0], label: x[1], petId: r.petId, date: r.date, amt: Number(r.cost) }); });
+  });
+  return out;
+}
+function costView() {
+  var rows = costRows();
+  if (!rows.length) return '<div class="empty"><div class="big">💰</div>ยังไม่มีค่าใช้จ่าย<p class="small">ใส่ค่าใช้จ่ายตอนบันทึกการหาหมอ วัคซีน หรือยา แล้วสรุปจะขึ้นที่นี่</p></div>';
+  var years = {}; rows.forEach(function (r) { years[r.date.slice(0, 4)] = 1; });
+  years = Object.keys(years).sort().reverse();
+  var y = UI.costYear && years.indexOf(UI.costYear) >= 0 ? UI.costYear : years[0];
+  var yr = rows.filter(function (r) { return r.date.slice(0, 4) === y; });
+  var total = yr.reduce(function (s, r) { return s + r.amt; }, 0);
+  var h = '<div class="chips">' + years.map(function (k) { return '<button class="chip' + (k === y ? ' on' : '') + '" data-act="year" data-y="' + k + '">' + k + '</button>'; }).join('') + '</div>';
+  h += '<div class="stat"><div><span class="small muted">รวมปี ' + y + '</span><b id="costTotal">' + money(total) + '</b><span class="small muted">' + yr.length + ' รายการ</span></div>' +
+    '<div><span class="small muted">เฉลี่ยต่อเดือน</span><b>' + money(total / 12) + '</b><span class="small muted">&nbsp;</span></div></div>';
+  // per month bars
+  var months = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  yr.forEach(function (r) { months[+r.date.slice(5, 7) - 1] += r.amt; });
+  var mx = Math.max.apply(null, months) || 1;
+  h += '<div class="card"><div class="small muted">รายเดือน</div><div class="bars">' + months.map(function (m, i) {
+    return '<div title="' + TH_M[i] + ': ' + money(m) + '"><i style="height:' + (m / mx * 85) + '%"></i>' + TH_M[i].replace('.', '').slice(0, 3) + '</div>';
+  }).join('') + '</div></div>';
+  // per pet
+  var per = {};
+  yr.forEach(function (r) { var o = per[r.petId] = per[r.petId] || { Visits: 0, Vaccines: 0, Meds: 0 }; o[r.kind] += r.amt; });
+  var tot = { Visits: 0, Vaccines: 0, Meds: 0 };
+  h += '<h2>แยกตามตัว</h2><div class="card" style="padding:6px 12px"><table class="t" id="costTable"><tr><th>ตัว</th><th>หาหมอ</th><th>วัคซีน</th><th>ยา</th><th>รวม</th></tr>' +
+    Object.keys(per).map(function (id) {
+      var o = per[id], p = pet(id); tot.Visits += o.Visits; tot.Vaccines += o.Vaccines; tot.Meds += o.Meds;
+      return '<tr><td>' + esc(p ? p.name : '?') + (p && p.status === 'archived' ? ' <span class="muted small">(คลัง)</span>' : '') + '</td><td>' + money(o.Visits) + '</td><td>' + money(o.Vaccines) + '</td><td>' + money(o.Meds) + '</td><td><b>' + money(o.Visits + o.Vaccines + o.Meds) + '</b></td></tr>';
+    }).join('') +
+    '<tr class="tot"><td>รวม</td><td>' + money(tot.Visits) + '</td><td>' + money(tot.Vaccines) + '</td><td>' + money(tot.Meds) + '</td><td>' + money(total) + '</td></tr></table></div>';
+  // all years
+  h += '<h2>ทุกปี</h2><div class="card" style="padding:6px 12px"><table class="t">' + years.map(function (k) {
+    var s = rows.filter(function (r) { return r.date.slice(0, 4) === k; }).reduce(function (a, r) { return a + r.amt; }, 0);
+    return '<tr><td>' + k + '</td><td>' + money(s) + '</td></tr>';
+  }).join('') + '</table></div>';
+  return h;
+}
+
+/* ================= forms ================= */
+function datalistOpts(arr) {
+  var seen = {}, out = [];
+  arr.forEach(function (n) { var k = String(n).toLowerCase(); if (n && !seen[k]) { seen[k] = 1; out.push(n); } });
+  return out.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
+}
+function listNames(type) { return D.Lists.filter(function (l) { return l.type === type; }).map(function (l) { return l.name; }); }
+function clinics() { return D.Visits.concat(D.Vaccines).map(function (r) { return r.clinic; }).filter(Boolean); }
+
+function fieldsFor(table, rec) {
+  var p = rec.petId ? pet(rec.petId) : null;
+  var sp = p ? p.species : 'other';
+  switch (table) {
+    case 'Pets': return [
+      { k: 'photoId', t: 'photo', l: 'รูปโปรไฟล์' },
+      { k: 'name', l: 'ชื่อ', req: 1 },
+      { k: 'species', t: 'select', l: 'ชนิด', req: 1, opts: [['', 'เลือก...'], ['cat', '🐱 แมว'], ['dog', '🐶 สุนัข'], ['other', '🐾 อื่นๆ']] },
+      { k: 'speciesOther', l: 'ระบุชนิด (เช่น กระต่าย นก)', showIf: function (r) { return r.species === 'other'; } },
+      { row: [{ k: 'breed', l: 'สายพันธุ์' }, { k: 'sex', t: 'select', l: 'เพศ', opts: [['', '-'], ['M', '♂ ผู้'], ['F', '♀ เมีย']] }] },
+      { row: [{ k: 'birthDate', t: 'date', l: 'วันเกิด' }, { k: 'color', l: 'สี/ลักษณะ' }] },
+      { sec: '🔖 ไมโครชิป' },
+      { k: 'microchipNo', l: 'เลขไมโครชิป', mode: 'numeric' },
+      { row: [{ k: 'microchipDate', t: 'date', l: 'วันที่ฝัง' }, { k: 'microchipSite', l: 'ตำแหน่ง', ph: 'เช่น ไหล่ซ้าย' }] },
+      { sec: '🩺 สุขภาพ' },
+      { row: [{ k: 'neutered', t: 'select', l: 'ทำหมัน', opts: [['', '-'], ['yes', 'ทำแล้ว'], ['no', 'ยังไม่ทำ']] }, { k: 'neuteredDate', t: 'date', l: 'วันที่ทำหมัน' }] },
+      { k: 'allergies', t: 'textarea', l: 'แพ้ยา / แพ้อาหาร' },
+      { k: 'conditions', t: 'textarea', l: 'โรคประจำตัว' },
+      { k: 'notes', t: 'textarea', l: 'บันทึกอื่นๆ' }
+    ];
+    case 'Vaccines': return [
+      { k: 'name', l: 'ชื่อวัคซีน', req: 1, list: datalistOpts((PRESET.vaccine[sp] || []).concat(PRESET.vaccine.cat, PRESET.vaccine.dog, listNames('vaccine'))), ph: 'เลือกหรือพิมพ์เอง' },
+      { row: [{ k: 'date', t: 'date', l: 'วันที่ฉีด', req: 1 }, { k: 'dueDate', t: 'date', l: 'ครบกำหนดเข็มถัดไป' }] },
+      { quick: [['+3 สัปดาห์', 'd21'], ['+1 เดือน', 'm1'], ['+1 ปี', 'm12'], ['+3 ปี', 'm36']] },
+      { row: [{ k: 'clinic', l: 'คลินิก', list: datalistOpts(clinics()) }, { k: 'batchNo', l: 'Lot/Batch' }] },
+      { k: 'cost', t: 'number', l: 'ค่าใช้จ่าย ($)' },
+      { k: 'files', t: 'files', l: 'รูปสติกเกอร์วัคซีน / เอกสาร' },
+      { k: 'notes', t: 'textarea', l: 'หมายเหตุ' }
+    ];
+    case 'Meds': return [
+      { k: 'category', t: 'select', l: 'ประเภท', req: 1, opts: [['deworm', '🪱 ถ่ายพยาธิ'], ['flea', '🦟 เห็บหมัด'], ['other', '💊 ยาอื่นๆ']] },
+      { k: 'name', l: 'ชื่อยา', req: 1, listFn: function (r) { return datalistOpts((PRESET.med[r.category] || []).concat(listNames('med_' + r.category))); }, ph: 'เลือกหรือพิมพ์ชื่อยาใหม่' },
+      { row: [{ k: 'date', t: 'date', l: 'วันที่ให้ยา', req: 1 }, { k: 'dueDate', t: 'date', l: 'ครั้งถัดไป' }] },
+      { quick: [['+1 เดือน', 'm1'], ['+3 เดือน', 'm3'], ['+6 เดือน', 'm6'], ['+1 ปี', 'm12']] },
+      { row: [{ k: 'dose', l: 'ขนาด/วิธีให้' }, { k: 'cost', t: 'number', l: 'ค่าใช้จ่าย ($)' }] },
+      { k: 'files', t: 'files', l: 'รูป / เอกสาร' },
+      { k: 'notes', t: 'textarea', l: 'หมายเหตุ' }
+    ];
+    case 'Visits': return [
+      { row: [{ k: 'date', t: 'date', l: 'วันที่ไป', req: 1 }, { k: 'cost', t: 'number', l: 'ค่าใช้จ่าย ($)' }] },
+      { row: [{ k: 'clinic', l: 'คลินิก/โรงพยาบาล', list: datalistOpts(clinics()) }, { k: 'vet', l: 'สัตวแพทย์' }] },
+      { k: 'reason', l: 'สาเหตุที่ไป', req: 1 },
+      { k: 'diagnosis', t: 'textarea', l: 'ผลวินิจฉัย' },
+      { k: 'treatment', t: 'textarea', l: 'การรักษา / ยาที่ได้' },
+      { k: 'dueDate', t: 'date', l: 'นัดครั้งถัดไป' },
+      { quick: [['+1 สัปดาห์', 'd7'], ['+2 สัปดาห์', 'd14'], ['+1 เดือน', 'm1']] },
+      { k: 'files', t: 'files', l: 'ใบเสร็จ / ผลแล็บ / รูป (PDF หรือรูป)' },
+      { k: 'notes', t: 'textarea', l: 'หมายเหตุ' }
+    ];
+    case 'Weights': return [
+      { row: [{ k: 'date', t: 'date', l: 'วันที่', req: 1 }, { k: 'kg', t: 'number', l: 'น้ำหนัก (กก.)', req: 1, step: '0.01' }] },
+      { k: 'notes', l: 'หมายเหตุ' }
+    ];
+  }
+}
+var TITLES = { Pets: 'สัตว์เลี้ยง', Vaccines: 'วัคซีน', Meds: 'ยา', Visits: 'การไปหาหมอ', Weights: 'น้ำหนัก' };
+
+function fieldHtml(f, r) {
+  if (f.sec) return '<div class="sec">' + f.sec + '</div>';
+  if (f.row) return '<div class="grid2">' + f.row.map(function (x) { return fieldHtml(x, r); }).join('') + '</div>';
+  if (f.quick) return '<div class="quick" style="margin:-6px 0 12px"><span class="small muted" style="align-self:center">ครั้งถัดไป:</span>' + f.quick.map(function (q) { return '<button type="button" class="chip" data-act="quick" data-q="' + q[1] + '">' + q[0] + '</button>'; }).join('') + '</div>';
+  if (f.showIf && !f.showIf(r)) return '<div data-wrap="' + f.k + '" hidden></div>';
+  var v = r[f.k] == null ? '' : r[f.k], lab = '<span>' + f.l + (f.req ? ' *' : '') + '</span>';
+  if (f.t === 'files') return '<div class="fld">' + lab + '<div id="fileBox"></div><label class="btn sm ghost" style="margin-top:6px">📎 แนบรูป/PDF<input type="file" accept="image/*,application/pdf" multiple hidden id="fileInput"></label><div id="upState" class="uploading"></div></div>';
+  if (f.t === 'photo') return '<div class="fld" style="display:flex;align-items:center;gap:12px"><div class="avatar" id="photoBox">' + (FS.photoId ? '<img src="' + esc(imgUrl(FS.photoId, 300)) + '">' : '📷') + '</div><label class="btn sm ghost">เลือก/ถ่ายรูป<input type="file" accept="image/*" hidden id="avatarInput"></label><div id="upState" class="uploading"></div></div>';
+  var attrs = ' name="' + f.k + '"' + (f.req ? ' required' : '');
+  var input;
+  if (f.t === 'select') input = '<select' + attrs + '>' + f.opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(v) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+  else if (f.t === 'textarea') input = '<textarea' + attrs + '>' + esc(v) + '</textarea>';
+  else {
+    var list = f.listFn ? f.listFn(r) : f.list;
+    input = '<input' + attrs + ' type="' + (f.t || 'text') + '" value="' + esc(v) + '"' + (f.t === 'number' ? ' inputmode="decimal" step="' + (f.step || '0.01') + '" min="0"' : '') +
+      (f.mode ? ' inputmode="' + f.mode + '"' : '') + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') + (list != null ? ' list="dl-' + f.k + '" autocomplete="off"' : '') + '>' +
+      (list != null ? '<datalist id="dl-' + f.k + '">' + list + '</datalist>' : '');
+  }
+  return '<label class="fld" data-wrap="' + f.k + '">' + lab + input + '</label>';
+}
+
+function openSheet(html) {
+  $('#sheetCard').innerHTML = html;
+  $('#sheet').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet() {
+  $('#sheet').classList.add('hidden');
+  $('#sheetCard').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+function openForm(table, rec, isNew) {
+  rec = JSON.parse(JSON.stringify(rec || {}));
+  if (!rec.id) rec.id = uid();
+  FS = { table: table, rec: rec, isNew: !!isNew, files: (rec.files || []).slice(), newIds: [], removedIds: [], uploading: 0, photoId: rec.photoId || '', origPhoto: rec.photoId || '' };
+  drawForm();
+}
+function drawForm() {
+  var r = FS.rec;
+  var html = '<h3><span>' + (FS.isNew ? 'เพิ่ม' : 'แก้ไข') + TITLES[FS.table] + (FS.table !== 'Pets' ? ' · ' + esc(pet(r.petId).name) : '') + '</span><button class="x-btn" data-act="cancel">✕</button></h3><form id="frm" novalidate>' +
+    fieldsFor(FS.table, r).map(function (f) { return fieldHtml(f, r); }).join('') +
+    '<div class="foot">' + (!FS.isNew && FS.table !== 'Pets' ? '<button type="button" class="btn danger" data-act="del" style="flex:0 0 auto">ลบ</button>' : '') +
+    '<button type="button" class="btn line" data-act="cancel">ยกเลิก</button><button type="submit" class="btn" id="saveBtn">บันทึก</button></div></form>';
+  openSheet(html);
+  drawFiles();
+}
+function readForm() {
+  var r = FS.rec, frm = $('#frm');
+  Array.prototype.forEach.call(frm.elements, function (el) { if (el.name) r[el.name] = el.value.trim(); });
+  return r;
+}
+function redrawFormKeep() { readForm(); var y = $('#sheetCard').scrollTop; drawForm(); $('#sheetCard').scrollTop = y; }
+function drawFiles() {
+  var box = $('#fileBox'); if (box) box.innerHTML = thumbs(FS.files, true) || '<span class="small muted">ยังไม่มีไฟล์แนบ</span>';
+  var st = $('#upState'); if (st) st.textContent = FS.uploading ? 'กำลังอัปโหลด ' + FS.uploading + ' ไฟล์...' : '';
+  var sb = $('#saveBtn'); if (sb) sb.disabled = FS.uploading > 0;
+}
+
+function validateForm(r) {
+  var errs = [];
+  fieldsFor(FS.table, r).forEach(function walk(f) {
+    if (f.row) return f.row.forEach(walk);
+    if (f.req && !String(r[f.k] || '').trim()) errs.push(f.k);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#frm [name]'), function (el) { el.classList.toggle('err', errs.indexOf(el.name) >= 0); });
+  if (errs.length) return 'กรุณากรอกช่องที่มี *';
+  if (r.dueDate && r.date && r.dueDate < r.date) { $('#frm [name=dueDate]').classList.add('err'); return 'วันครบกำหนดต้องไม่ก่อนวันที่บันทึก'; }
+  if (FS.table === 'Weights' && !(Number(r.kg) > 0)) return 'น้ำหนักต้องมากกว่า 0';
+  if (FS.table === 'Pets' && r.species === 'other' && !r.speciesOther) return 'กรุณาระบุชนิดสัตว์';
+  return '';
+}
+
+function saveForm() {
+  var r = readForm();
+  var err = validateForm(r);
+  if (err) return toast(err, true);
+  if (FS.table === 'Pets') r.photoId = FS.photoId;
+  else if (FS.table !== 'Weights') r.files = FS.files;
+  var go2 = function () {
+    var btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+    setSync('กำลังบันทึก...');
+    var trash = FS.removedIds.slice();
+    if (FS.table === 'Pets' && FS.origPhoto && FS.origPhoto !== FS.photoId) trash.push(FS.origPhoto);
+    var t = FS.table, isNew = FS.isNew;
+    call('api_save', t, r).then(function (d) {
+      D = d; FS = null; closeSheet(); setSync('');
+      if (trash.length) call('api_trashFiles', trash);
+      toast('บันทึกแล้ว ✓');
+      if (t === 'Pets' && isNew) go({ name: 'pet', id: r.id, tab: 'info' }); else render();
+    }).catch(function (e) {
+      setSync(''); toast(e.message, true);
+      var b = $('#saveBtn'); if (b) { b.disabled = false; b.textContent = 'บันทึก'; }
+    });
+  };
+  // กันข้อมูลซ้ำ
+  if (FS.isNew && FS.table === 'Weights' && D.Weights.some(function (w) { return w.petId === r.petId && w.date === r.date; })) {
+    return confirmBox('วันที่ ' + th(r.date) + ' มีน้ำหนักบันทึกไว้แล้ว ต้องการบันทึกเพิ่มอีกรายการ?', 'บันทึกเพิ่ม', go2, true);
+  }
+  if (FS.isNew && FS.table === 'Pets' && D.Pets.some(function (p) { return p.name.toLowerCase() === r.name.toLowerCase(); })) {
+    return confirmBox('มีสัตว์ชื่อ "' + r.name + '" อยู่แล้ว ต้องการเพิ่มอีกตัวใช่ไหม?', 'เพิ่ม', go2, true);
+  }
+  go2();
+}
+function cancelForm() {
+  if (FS && FS.newIds.length) call('api_trashFiles', FS.newIds);
+  FS = null; closeSheet();
+}
+
+/* ยืนยันในฟอร์ม (ไม่ปิดฟอร์ม) หรือแบบเดี่ยว */
+function confirmBox(msg, okText, onOk, inForm, danger) {
+  var ov = document.createElement('div');
+  ov.className = 'sheet'; ov.style.zIndex = 30; ov.id = 'confirm';
+  ov.innerHTML = '<div class="sheet-card" style="max-width:420px"><p style="margin:4px 0 16px">' + esc(msg) + '</p><div class="foot" style="position:static"><button class="btn line" id="cNo">ยกเลิก</button><button class="btn' + (danger ? ' danger' : '') + '" id="cYes">' + esc(okText) + '</button></div></div>';
+  document.body.appendChild(ov);
+  $('#cNo', ov).onclick = function () { ov.remove(); };
+  $('#cYes', ov).onclick = function () { ov.remove(); onOk(); };
+}
+
+function deleteRecord() {
+  var t = FS.table, id = FS.rec.id;
+  confirmBox('ลบรายการนี้? ไฟล์แนบและนัดในปฏิทินจะถูกลบด้วย', 'ลบ', function () {
+    setSync('กำลังลบ...');
+    call('api_delete', t, id).then(function (d) {
+      D = d; if (FS && FS.newIds.length) call('api_trashFiles', FS.newIds); FS = null; closeSheet(); setSync(''); toast('ลบแล้ว'); render();
+    }).catch(function (e) { setSync(''); toast(e.message, true); });
+  }, true, true);
+}
+
+/* ================= upload ================= */
+function readAsB64(blob) {
+  return new Promise(function (res, rej) {
+    var fr = new FileReader();
+    fr.onload = function () { res(String(fr.result).split(',')[1]); };
+    fr.onerror = function () { rej(new Error('อ่านไฟล์ไม่ได้')); };
+    fr.readAsDataURL(blob);
+  });
+}
+function loadImg(file) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () { res(img); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); };
+    img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('เปิดรูปไม่ได้')); };
+    img.src = url;
+  });
+}
+/** ย่อรูปให้ด้านยาวไม่เกิน 1600px แล้วบีบเป็น JPEG ก่อนอัป */
+function prepareFile(file) {
+  var isImg = /^image\//.test(file.type) && file.type !== 'image/gif';
+  if (!isImg) {
+    if (file.type !== 'application/pdf' && file.type !== 'image/gif') return Promise.reject(new Error('รองรับเฉพาะรูปหรือ PDF: ' + file.name));
+    if (file.size > 15 * 1024 * 1024) return Promise.reject(new Error('ไฟล์ใหญ่เกิน 15 MB: ' + file.name));
+    return readAsB64(file).then(function (b) { return { name: file.name, mime: file.type, b64: b }; });
+  }
+  return loadImg(file).then(function (img) {
+    var max = 1600, w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+    var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    return new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.82); }).then(function (blob) {
+      return readAsB64(blob).then(function (b) { return { name: file.name.replace(/\.[^.]+$/, '') + '.jpg', mime: 'image/jpeg', b64: b, w: c.width, h: c.height, origSize: file.size, newSize: blob.size }; });
+    });
+  }).catch(function (e) {
+    // เบราว์เซอร์เปิดรูปไม่ได้ (เช่น HEIC บางเครื่อง) → อัปไฟล์เดิม
+    if (file.size > 15 * 1024 * 1024) throw e;
+    return readAsB64(file).then(function (b) { return { name: file.name, mime: file.type || 'image/jpeg', b64: b }; });
+  });
+}
+function uploadOne(file, petId, petName) {
+  return prepareFile(file).then(function (p) {
+    window.__lastPrepared = { name: p.name, mime: p.mime, w: p.w, h: p.h, origSize: p.origSize, newSize: p.newSize };
+    return call('api_upload', petId, petName, p.name, p.mime, p.b64);
+  });
+}
+function petIdForForm() { return FS.table === 'Pets' ? FS.rec.id : FS.rec.petId; }
+function petNameForForm() { return FS.table === 'Pets' ? (($('#frm [name=name]') || {}).value || 'สัตว์ใหม่') : pet(FS.rec.petId).name; }
+
+function onFormFiles(files) {
+  var st = FS;
+  Array.prototype.forEach.call(files, function (file) {
+    st.uploading++; drawFiles();
+    uploadOne(file, petIdForForm(), petNameForForm()).then(function (f) {
+      st.files.push(f); st.newIds.push(f.id);
+    }).catch(function (e) { toast('อัปโหลดไม่สำเร็จ: ' + e.message, true); })
+      .then(function () { st.uploading--; if (FS === st) drawFiles(); });
+  });
+}
+function onAvatar(file) {
+  var st = FS; st.uploading++; drawFiles(); $('#upState').textContent = 'กำลังอัปโหลด...';
+  uploadOne(file, petIdForForm(), petNameForForm()).then(function (f) {
+    if (st.photoId && st.photoId !== st.origPhoto) call('api_trashFiles', [st.photoId]);
+    st.photoId = f.id; st.newIds.push(f.id);
+    if (FS === st) $('#photoBox').innerHTML = '<img src="' + esc(imgUrl(f.id, 300)) + '">';
+  }).catch(function (e) { toast('อัปโหลดไม่สำเร็จ: ' + e.message, true); })
+    .then(function () { st.uploading--; if (FS === st) { drawFiles(); $('#upState').textContent = ''; } });
+}
+function onGalleryFiles(files) {
+  var p = pet(V.id), list = Array.prototype.slice.call(files), done = 0;
+  setSync('กำลังอัปโหลด 0/' + list.length);
+  var chain = Promise.resolve();
+  list.forEach(function (file) {
+    chain = chain.then(function () {
+      return uploadOne(file, p.id, p.name).then(function (f) {
+        return call('api_save', 'Photos', { petId: p.id, fileId: f.id, date: today(), caption: '' });
+      }).then(function (d) { D = d; done++; setSync('กำลังอัปโหลด ' + done + '/' + list.length); })
+        .catch(function (e) { toast('อัปโหลดไม่สำเร็จ: ' + e.message, true); });
+    });
+  });
+  chain.then(function () { setSync(''); if (done) toast('เพิ่มรูปแล้ว ' + done + ' รูป'); render(); });
+}
+function openPhoto(id) {
+  var r = D.Photos.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  openSheet('<h3><span>' + th(r.date) + '</span><button class="x-btn" data-act="close">✕</button></h3><div class="lb"><img src="' + esc(imgUrl(r.fileId, 1600)) + '" alt=""></div>' +
+    '<div class="foot"><button class="btn danger" data-act="delphoto" data-id="' + r.id + '" style="flex:0 0 auto">ลบ</button><a class="btn line" href="https://drive.google.com/file/d/' + esc(r.fileId) + '/view" target="_blank" rel="noopener">เปิดใน Drive</a><button class="btn" data-act="setavatar" data-id="' + r.id + '">ตั้งเป็นรูปโปรไฟล์</button></div>');
+}
+
+/* ================= actions ================= */
+function newRecord(table, extra) {
+  var r = Object.assign({ petId: V.id, date: today() }, extra || {});
+  if (table === 'Meds' && !r.category) r.category = UI.medCat !== 'all' ? UI.medCat : 'deworm';
+  if (table === 'Pets') r = {};
+  openForm(table, r, true);
+}
+function findRec(t, id) { return D[t].filter(function (x) { return x.id === id; })[0]; }
+
+function exportPdf() {
+  var p = pet(V.id);
+  toast('กำลังสร้าง PDF...');
+  call('api_exportVaccinePdf', p.id).then(function (r) {
+    openSheet('<h3><span>📄 สมุดวัคซีนพร้อมแล้ว</span><button class="x-btn" data-act="close">✕</button></h3><p>' + esc(r.name) + '</p><p class="small muted">บันทึกไว้ในโฟลเดอร์ของ ' + esc(p.name) + ' ใน Google Drive แล้ว</p><div class="foot"><a class="btn" id="pdfLink" href="' + esc(r.url) + '" target="_blank" rel="noopener">เปิด / ดาวน์โหลด PDF</a></div>');
+  }).catch(function (e) { toast(e.message, true); });
+}
+function archivePet() {
+  var p = pet(V.id);
+  openSheet('<h3><span>ย้าย ' + esc(p.name) + ' ไปคลัง</span><button class="x-btn" data-act="close">✕</button></h3>' +
+    '<p class="small muted">ประวัติทั้งหมดยังอยู่ครบ แต่จะไม่แสดงในหน้าแรกและนัดในปฏิทินจะถูกลบ (กู้คืนได้)</p>' +
+    '<div class="chips">' + ['เสียชีวิต 🌈', 'ย้ายไปอยู่บ้านใหม่', 'หาย'].map(function (x) { return '<button class="chip" data-act="reason" data-v="' + esc(x) + '">' + x + '</button>'; }).join('') + '</div>' +
+    '<label class="fld"><span>เหตุผล</span><input id="archReason" placeholder="เลือกด้านบนหรือพิมพ์เอง"></label>' +
+    '<div class="foot"><button class="btn line" data-act="close">ยกเลิก</button><button class="btn" data-act="doarchive">ย้ายไปคลัง</button></div>');
+}
+
+document.addEventListener('click', function (e) {
+  if (e.target.closest('a[data-stop]') && !e.target.closest('[data-act="rmfile"]')) return; // เปิดไฟล์แนบในแท็บใหม่
+  var el = e.target.closest('[data-act],[data-nav]');
+  if (!el) return;
+  var nav = el.getAttribute('data-nav');
+  if (nav) { e.preventDefault(); UI.medCat = 'all'; return go({ name: nav }); }
+  var a = el.getAttribute('data-act'), id = el.getAttribute('data-id'), t = el.getAttribute('data-table');
+  if (a === 'rmfile') {
+    e.preventDefault(); e.stopPropagation();
+    FS.files = FS.files.filter(function (f) { return f.id !== id; });
+    if (FS.newIds.indexOf(id) >= 0) { FS.newIds = FS.newIds.filter(function (x) { return x !== id; }); call('api_trashFiles', [id]); }
+    else FS.removedIds.push(id);
+    return drawFiles();
+  }
+  e.preventDefault();
+  if (a === 'redo') { e.stopPropagation(); var src = findRec(t, id); V = { name: 'pet', id: src.petId, tab: t === 'Vaccines' ? 'vacc' : t === 'Meds' ? 'med' : 'visit' }; render(); return newRecord(t, { petId: src.petId, name: src.name, category: src.category, clinic: src.clinic, dose: src.dose }); }
+  switch (a) {
+    case 'pet': return go({ name: 'pet', id: id, tab: el.getAttribute('data-tab') || 'info' });
+    case 'tab': V.tab = el.getAttribute('data-tab'); return render();
+    case 'medcat': UI.medCat = el.getAttribute('data-cat'); return render();
+    case 'year': UI.costYear = el.getAttribute('data-y'); return render();
+    case 'add': return newRecord(t);
+    case 'edit': return openForm(t, findRec(t, id), false);
+    case 'cancel': return cancelForm();
+    case 'close': return closeSheet();
+    case 'del': return deleteRecord();
+    case 'quick': {
+      var base = ($('#frm [name=date]') || {}).value || today(), q = el.getAttribute('data-q'), n = +q.slice(1);
+      $('#frm [name=dueDate]').value = q[0] === 'd' ? addDays(base, n) : addMonths(base, n); return;
+    }
+    case 'pdf': return exportPdf();
+    case 'archive': return archivePet();
+    case 'reason': $('#archReason').value = el.getAttribute('data-v'); return;
+    case 'doarchive': {
+      var reason = $('#archReason').value.trim(), pid = V.id; el.disabled = true;
+      return call('api_archivePet', pid, reason).then(function (d) { D = d; closeSheet(); toast('ย้ายไปคลังแล้ว'); go({ name: 'archive' }); }).catch(function (er) { el.disabled = false; toast(er.message, true); });
+    }
+    case 'restore':
+      return call('api_restorePet', V.id).then(function (d) { D = d; toast('กู้คืนแล้ว ✓'); render(); }).catch(function (er) { toast(er.message, true); });
+    case 'photo': return openPhoto(id);
+    case 'delphoto':
+      return confirmBox('ลบรูปนี้?', 'ลบ', function () {
+        call('api_delete', 'Photos', id).then(function (d) { D = d; closeSheet(); toast('ลบแล้ว'); render(); }).catch(function (er) { toast(er.message, true); });
+      }, false, true);
+    case 'setavatar': {
+      var ph = findRec('Photos', id), p = Object.assign({}, pet(V.id), { photoId: ph.fileId });
+      return call('api_save', 'Pets', p).then(function (d) { D = d; closeSheet(); toast('ตั้งรูปโปรไฟล์แล้ว'); render(); }).catch(function (er) { toast(er.message, true); });
+    }
+  }
+});
+document.addEventListener('submit', function (e) { if (e.target.id === 'frm') { e.preventDefault(); saveForm(); } });
+document.addEventListener('change', function (e) {
+  var el = e.target;
+  if (el.id === 'fileInput') { onFormFiles(el.files); el.value = ''; }
+  else if (el.id === 'avatarInput') { if (el.files[0]) onAvatar(el.files[0]); el.value = ''; }
+  else if (el.id === 'photoInput') { onGalleryFiles(el.files); el.value = ''; }
+  else if (FS && el.name === 'species' && FS.table === 'Pets') redrawFormKeep();
+  else if (FS && el.name === 'category' && FS.table === 'Meds') redrawFormKeep();
+});
+$('#sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') { if (FS) cancelForm(); else closeSheet(); } });
+
+load();
+</script>
+</body>
+</html>
